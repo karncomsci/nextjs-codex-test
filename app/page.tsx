@@ -1,19 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-type Attraction = {
-  id: number;
-  name: string;
-  detail: string;
-  coverimage: string;
-  latitude: number;
-  longitude: number;
-};
-
-const attractionsUrl =
-  process.env.ATTRACTIONS_API_URL ??
-  "https://www.melivecode.com/api/attractions";
+import { attractionMapUrl, attractionsUrl, type Attraction } from "./attractions/data";
 
 async function Attractions() {
   await connection();
@@ -50,15 +40,22 @@ async function Attractions() {
     <ul className="grid list-none grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {attractions.map((attraction) => (
         <li className="flex flex-col overflow-hidden rounded-2xl border border-[#d9ded7] bg-white" key={attraction.id}>
-          <div className="relative aspect-[4/3] overflow-hidden bg-[#dce6de]">
-            <Image src={attraction.coverimage} alt="" fill unoptimized className="object-cover" />
-          </div>
-          <div className="flex flex-1 flex-col gap-3 p-5">
-            <h2 className="font-serif text-2xl leading-tight">{attraction.name}</h2>
+          <Link
+            href={`/attractions/${attraction.id}`}
+            className="group block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#25634e]"
+          >
+            <div className="relative aspect-[4/3] overflow-hidden bg-[#dce6de]">
+              <Image src={attraction.coverimage} alt="" fill unoptimized className="object-cover" />
+            </div>
+            <h2 className="px-5 pt-5 font-serif text-2xl leading-tight group-hover:underline">
+              {attraction.name}
+            </h2>
+          </Link>
+          <div className="flex flex-1 flex-col gap-3 px-5 pt-3 pb-5">
             <p className="leading-relaxed text-[#425a52]">{attraction.detail}</p>
             <a
               className="mt-auto self-start pt-2 text-sm font-semibold text-[#25634e] underline-offset-4 hover:underline focus-visible:underline"
-              href={`https://www.google.com/maps/search/?api=1&query=${attraction.latitude}%2C${attraction.longitude}`}
+              href={attractionMapUrl(attraction)}
               aria-label={`View ${attraction.name} on Google Maps`}
             >
               {attraction.latitude}, {attraction.longitude} <span aria-hidden="true">↗</span>
